@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b16">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Un pedacito de nuestro 2026. Un álbum digital preparado con cariño por Luis para Stephany en Año Nuevo 2027.">
+  <title>Un pedacito de nuestro 2026</title>
+
+  <!-- Tipografías editoriales y manuscritas con respaldo local automático si no hay conexión -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b16'/%3E%3Cpath d='M32 49.5C30.8 48.5 14 35.8 14 23.8 14 17.5 18.8 13 24.4 13c3.4 0 6.2 1.8 7.6 4.4C33.4 14.8 36.2 13 39.6 13 45.2 13 50 17.5 50 23.8c0 12-16.8 24.7-18 25.7z' fill='%23e8aeb9' stroke='%23e2c284' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#capitulo-1">Ir al contenido principal</a>
+
+  <!-- Capas cinematográficas de noche de Año Nuevo -->
+  <canvas id="starfield" class="starfield" aria-hidden="true"></canvas>
+  <div class="cinema-bokeh" aria-hidden="true">
+    <span class="bokeh-orb bokeh-orb--1"></span>
+    <span class="bokeh-orb bokeh-orb--2"></span>
+    <span class="bokeh-orb bokeh-orb--3"></span>
+    <span class="bokeh-orb bokeh-orb--4"></span>
+  </div>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+
+  <!-- Barra superior minimalista: constelación de progreso + reproductor persistente -->
+  <header class="top-bar" id="topBar" data-scrolled="false">
+    <div class="top-bar__inner">
+      <nav class="chapter-progress" aria-label="Progreso de los capítulos">
+        <ol class="chapter-dots" id="chapterDots">
+          <li>
+            <button type="button" class="chapter-dot" data-target="capitulo-1" aria-label="Capítulo 1: Bienvenida" aria-current="step">
+              <span class="chapter-dot__pip" aria-hidden="true"></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-dot" data-target="capitulo-2" aria-label="Capítulo 2: Nuestro 2026">
+              <span class="chapter-dot__pip" aria-hidden="true"></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-dot" data-target="capitulo-3" aria-label="Capítulo 3: Nuestros recuerdos">
+              <span class="chapter-dot__pip" aria-hidden="true"></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-dot" data-target="capitulo-4" aria-label="Capítulo 4: Una curiosidad sobre 2027">
+              <span class="chapter-dot__pip" aria-hidden="true"></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-dot" data-target="capitulo-5" aria-label="Capítulo 5: Una carta para ti">
+              <span class="chapter-dot__pip" aria-hidden="true"></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-dot" data-target="capitulo-6" aria-label="Capítulo 6: Un cierre romántico">
+              <span class="chapter-dot__pip" aria-hidden="true"></span>
+            </button>
+          </li>
+        </ol>
+        <span class="chapter-counter" id="chapterCounter" aria-live="polite">1 / 6</span>
+      </nav>
+
+      <div class="music-dock" id="musicDock" data-playing="false">
+        <button
+          type="button"
+          id="musicToggle"
+          class="music-toggle"
+          aria-label="Reproducir música de fondo"
+          aria-pressed="false"
+        >
+          <span class="music-disc" aria-hidden="true">
+            <svg class="icon-play" viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+              <path d="M8.5 5.4c0-1 .9-1.5 1.8-1l9.8 6.6c.8.5.8 1.5 0 2l-9.8 6.6c-.9.5-1.8 0-1.8-1V5.4z"/>
+            </svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+              <rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/>
+              <rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/>
+            </svg>
+          </span>
+          <span class="music-eq" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span class="music-toggle__label" id="musicLabel">Música</span>
+        </button>
+
+        <div class="volume-control">
+          <button
+            type="button"
+            id="volumeToggle"
+            class="icon-btn"
+            aria-label="Ajustar volumen de la música"
+            aria-expanded="false"
+            aria-controls="volumePopover"
+          >
+            <svg class="icon-vol-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+              <path d="M18.5 5.8a9 9 0 0 1 0 12.4"/>
+            </svg>
+            <svg class="icon-vol-muted" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+              <line x1="21" y1="9" x2="15" y2="15"/>
+              <line x1="15" y1="9" x2="21" y2="15"/>
+            </svg>
+          </button>
+
+          <div class="volume-popover" id="volumePopover" hidden>
+            <button
+              type="button"
+              id="muteToggle"
+              class="volume-mute-btn"
+              aria-label="Silenciar o activar sonido"
+              aria-pressed="false"
+            >
+              Silenciar
+            </button>
+            <div class="volume-slider-row">
+              <label class="sr-only" for="musicVolume">Volumen de la música</label>
+              <input
+                type="range"
+                id="musicVolume"
+                class="volume-slider"
+                min="0"
+                max="1"
+                step="0.02"
+                value="0.65"
+              >
+              <span class="volume-value" id="volumeValue">65%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="music-status" id="musicStatus" role="status" aria-live="polite" hidden></p>
+  </header>
+
+  <main id="storyMain">
+    <!-- CAPÍTULO 1: BIENVENIDA -->
+    <section id="capitulo-1" class="chapter chapter--welcome is-visible" data-chapter="1" aria-labelledby="title-ch1">
+      <div class="chapter__inner chapter__inner--welcome">
+        <div class="welcome-emblem" aria-hidden="true">
+          <svg viewBox="0 0 140 120" width="118" height="102" fill="none">
+            <circle cx="70" cy="60" r="48" stroke="rgba(226, 194, 132, 0.2)" stroke-width="0.9"/>
+            <circle cx="70" cy="60" r="37" stroke="rgba(232, 174, 185, 0.16)" stroke-width="0.9" stroke-dasharray="1.5 6"/>
+            <path d="M70 4v10M70 106v10M14 60h10M116 60h10" stroke="rgba(226, 194, 132, 0.28)" stroke-width="0.9" stroke-linecap="round"/>
+            <path class="emblem-heart" d="M70 79.5C68.6 78.3 50 64.8 50 52.2c0-6.6 5.1-11.4 11.1-11.4 3.8 0 7 2 8.9 5.1 1.9-3.1 5.1-5.1 8.9-5.1 6 0 11.1 4.8 11.1 11.4 0 12.6-18.6 26.1-20 27.3z" fill="rgba(232, 174, 185, 0.16)" stroke="#e8aeb9" stroke-width="1.4"/>
+            <circle cx="70" cy="12" r="2.2" fill="#e2c284"/>
+            <circle cx="107" cy="36" r="1.4" fill="#e2c284" opacity="0.8"/>
+            <circle cx="32" cy="82" r="1.5" fill="#e8aeb9" opacity="0.75"/>
+          </svg>
+        </div>
+
+        <h1 id="title-ch1" class="welcome-title">
+          Para mi loquita <span class="emoji-heart" aria-hidden="true">❤️</span>
+        </h1>
+
+        <p class="welcome-subtitle">Hay recuerdos que merecen un lugar especial...</p>
+
+        <div class="welcome-actions">
+          <button type="button" id="startStoryBtn" class="btn btn--cinema">
+            <span class="btn__sheen" aria-hidden="true"></span>
+            <span class="btn__text">Comenzar nuestra historia ✨</span>
+          </button>
+
+          <p class="welcome-audio-note" id="welcomeAudioNote" aria-live="polite">
+            Al tocar para comenzar sonará nuestra canción
+          </p>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span class="scroll-cue__dot"></span>
+        <span class="scroll-cue__line"></span>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 2: NUESTRO 2026 -->
+    <section id="capitulo-2" class="chapter chapter--intro" data-chapter="2" aria-labelledby="title-ch2">
+      <div class="chapter__inner chapter__inner--narrow">
+        <div class="intro-stage reveal-item">
+          <span class="intro-watermark" aria-hidden="true">2026</span>
+
+          <div class="intro-editorial">
+            <div class="intro-thread" aria-hidden="true">
+              <span class="intro-thread__star"></span>
+              <span class="intro-thread__line"></span>
+            </div>
+
+            <div class="intro-content">
+              <h2 id="title-ch2" class="chapter-heading chapter-heading--left">Nuestro 2026</h2>
+              <p class="intro-text">
+                Un año está lleno de días, momentos y pequeñas historias. Algunas pasan desapercibidas, pero otras terminan convirtiéndose en recuerdos que guardamos con cariño.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <nav class="chapter-controls" aria-label="Navegación del capítulo 2">
+          <button type="button" class="btn btn--ghost" data-go="capitulo-1">Anterior</button>
+          <button type="button" class="btn btn--editorial" data-go="capitulo-3">Continuar</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 3: NUESTROS RECUERDOS -->
+    <section id="capitulo-3" class="chapter chapter--memories" data-chapter="3" aria-labelledby="title-ch3">
+      <div class="chapter__inner chapter__inner--wide">
+        <header class="section-header reveal-item">
+          <h2 id="title-ch3" class="chapter-heading">Nuestros recuerdos</h2>
+          <p class="chapter-lead">Toca cada fotografía para verla de cerca.</p>
+        </header>
+
+        <div id="polaroidGallery" class="polaroid-grid" role="list" aria-label="Galería de fotografías Polaroid"></div>
+
+        <nav class="chapter-controls" aria-label="Navegación del capítulo 3">
+          <button type="button" class="btn btn--ghost" data-go="capitulo-2">Anterior</button>
+          <button type="button" class="btn btn--editorial" data-go="capitulo-4">Continuar</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 4: UNA CURIOSIDAD SOBRE 2027 -->
+    <section id="capitulo-4" class="chapter chapter--prime" data-chapter="4" aria-labelledby="title-ch4">
+      <div class="chapter__inner chapter__inner--narrow">
+        <header class="section-header reveal-item">
+          <h2 id="title-ch4" class="chapter-heading">Una curiosidad sobre 2027</h2>
+        </header>
+
+        <div class="prime-stage" id="primeStage" aria-label="Número 2027">
+          <div class="prime-halo" aria-hidden="true"></div>
+          <div class="prime-orbit" aria-hidden="true">
+            <svg viewBox="0 0 360 180" width="360" height="180" fill="none">
+              <ellipse cx="180" cy="90" rx="162" ry="60" stroke="rgba(226, 194, 132, 0.24)" stroke-width="1"/>
+              <ellipse cx="180" cy="90" rx="134" ry="44" stroke="rgba(232, 174, 185, 0.14)" stroke-width="0.9" stroke-dasharray="2 6"/>
+              <g class="orbit-pair">
+                <circle cx="24" cy="108" r="3.6" fill="#e2c284"/>
+                <circle cx="24" cy="108" r="9" fill="rgba(226, 194, 132, 0.2)"/>
+                <circle cx="336" cy="72" r="3.6" fill="#e8aeb9"/>
+                <circle cx="336" cy="72" r="9" fill="rgba(232, 174, 185, 0.2)"/>
+              </g>
+            </svg>
+          </div>
+          <div class="prime-number" aria-hidden="true">
+            <span class="prime-digit" style="--digit-index: 0;">2</span>
+            <span class="prime-digit" style="--digit-index: 1;">0</span>
+            <span class="prime-digit" style="--digit-index: 2;">2</span>
+            <span class="prime-digit" style="--digit-index: 3;">7</span>
+          </div>
+        </div>
+
+        <div class="prime-copy reveal-item">
+          <p class="prime-text">
+            ¿Sabías que 2027 es un número primo? Eso significa que solo puede dividirse exactamente entre 1 y él mismo. Solo dos números, como tú y yo. Jajajaja.
+          </p>
+
+          <div class="gold-divider" aria-hidden="true">
+            <span class="gold-divider__spark"></span>
+          </div>
+
+          <p class="prime-closing">
+            Así como hay números que tienen algo particular, también hay personas que hacen que un año sea especial. Y espero que tú seas parte de todo lo bonito que tenga este 2027.
+          </p>
+        </div>
+
+        <nav class="chapter-controls" aria-label="Navegación del capítulo 4">
+          <button type="button" class="btn btn--ghost" data-go="capitulo-3">Anterior</button>
+          <button type="button" class="btn btn--editorial" data-go="capitulo-5">Continuar</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 5: UNA CARTA PARA TI -->
+    <section id="capitulo-5" class="chapter chapter--letter" data-chapter="5" aria-labelledby="title-ch5">
+      <div class="chapter__inner chapter__inner--letter">
+        <header class="section-header reveal-item">
+          <h2 id="title-ch5" class="chapter-heading">Una carta para ti</h2>
+        </header>
+
+        <!-- Reproductor de audio personal integrado antes de la carta -->
+        <section class="voice-keepsake reveal-item" id="voiceCard" data-playing="false" aria-labelledby="voiceCardTitle">
+          <div class="voice-keepsake__header">
+            <div class="voice-keepsake__titles">
+              <h3 id="voiceCardTitle" class="voice-keepsake__title">Escucha mi voz antes de leer</h3>
+              <p class="voice-keepsake__subtitle" id="voiceSubtitle">Un mensaje grabado especialmente para ti</p>
+            </div>
+            <div class="voice-wave" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+
+          <div class="voice-controls">
+            <button
+              type="button"
+              id="voiceToggle"
+              class="voice-play-btn"
+              aria-label="Reproducir mensaje de voz"
+              aria-pressed="false"
+            >
+              <span class="voice-play-btn__ring" aria-hidden="true"></span>
+              <svg class="icon-play" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                <path d="M8.5 5.4c0-1 .9-1.5 1.8-1l9.8 6.6c.8.5.8 1.5 0 2l-9.8 6.6c-.9.5-1.8 0-1.8-1V5.4z"/>
+              </svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                <rect x="6.2" y="5" width="4.2" height="14" rx="1.4"/>
+                <rect x="13.6" y="5" width="4.2" height="14" rx="1.4"/>
+              </svg>
+            </button>
+
+            <div class="voice-progress-wrap">
+              <label class="sr-only" for="voiceSeek">Avance del mensaje de voz</label>
+              <input
+                type="range"
+                id="voiceSeek"
+                class="voice-seek"
+                min="0"
+                max="100"
+                step="0.1"
+                value="0"
+                disabled
+              >
+              <div class="voice-times" aria-live="off">
+                <span id="voiceCurrent">0:00</span>
+                <span id="voiceDuration">--:--</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="voice-notice" id="voiceNotice" role="status" aria-live="polite" hidden></p>
+        </section>
+
+        <!-- Sobre con sello de lacre que se abre suavemente para desplegar la carta -->
+        <div class="envelope-stage reveal-item" id="envelopeStage" data-opened="false">
+          <div class="envelope-cover" id="envelopeCover">
+            <div class="envelope-flap" aria-hidden="true"></div>
+            <div class="envelope-body-front">
+              <p class="envelope-recipient">Para Stephany</p>
+              <button
+                type="button"
+                id="openEnvelopeBtn"
+                class="wax-seal-btn"
+                aria-expanded="false"
+                aria-controls="letterPaper"
+              >
+                <span class="wax-seal" aria-hidden="true">
+                  <span class="wax-seal__inner">2027</span>
+                </span>
+                <span class="wax-seal__prompt">Toca el sello para abrir tu carta</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Carta romántica con apariencia de papel de algodón elegante -->
+          <article class="letter-paper" id="letterPaper" aria-label="Carta de Año Nuevo 2027 para Stephany" hidden>
+            <div class="letter-paper__ornament" aria-hidden="true">
+              <span class="letter-seal">2026 · 2027</span>
+            </div>
+
+            <div class="letter-body" id="letterBody">
+              <p class="letter-paragraph letter-paragraph--greeting">Feliz 2027, mi loquita.</p>
+
+              <p class="letter-paragraph">Dejame empezar diciendo lo mucho que te quiero, para mi conocerte este 2026 fue una casualidad muy bonita. Aprecio demasiado todo los momentos que vivimos juntos, jajajaja. Recuerdas la vez que nos conocimos, no me arrepiento de decirte para formar grupo en matemáticas. Fue lo mejor que pude hacer.</p>
+
+              <p class="letter-paragraph">Todo los momentos que vivimos, las risas jajaja, las tonterias que dijimos, las tareas que haciamos juntos, las historias que contamos, y las salidas que tuvimos los atesoro en mi corazón. Por otro lado, sería poco objetivo no mencionar tambien los malos momentos, muchas veces discutimos y tuvimos nuestras diferencias, pero supimos solucionarlo, asi como siempre te dije, la comunicación es lo importante. Creo que eso es otra cosa que debo rescatar del 2026, y como no, siempre buscare encaminar esto hacia algo lindo, eso no lo dudes.</p>
+
+              <p class="letter-paragraph">No soy muy bueno con los sentimientos, y tambien se que cometo errores, se que tal vez aqui no sea idoneo decirlo pero no quiero desaprovechar esta oportunidad. Disculpame por todas las cosas que pude haber hecho o dicho que te hicieron daño, siento que te mostre hasta una parte debil de mi, y te agradezco por no juzgarme por eso.</p>
+
+              <p class="letter-paragraph">Cerraré esto con miras hacia el futuro. Espero que este 2027 sea muy bueno para nostros. En lo personal, que se cumplan nuestras metas, ten por seguro que yo estare para apoyarte. Tambien en nuestro vinculo, espero poder seguir mejorando nuestra confianza y vivir cosas bonitas para ambos. Te deseo un Feliz Año Nuevo, abrazos.</p>
+
+              <div class="letter-paragraph letter-signature">
+                <span class="letter-signature__lead">Con todo cariño,</span>
+                <span class="letter-signature__name">Luis "Tu vuvu"</span>
+              </div>
+            </div>
+
+            <div class="letter-footer">
+              <button type="button" id="letterRevealBtn" class="letter-reveal-btn">
+                Mostrar carta completa
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <nav class="chapter-controls" aria-label="Navegación del capítulo 5">
+          <button type="button" class="btn btn--ghost" data-go="capitulo-4">Anterior</button>
+          <button type="button" class="btn btn--editorial" data-go="capitulo-6">Continuar</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 6: UN CIERRE ROMÁNTICO -->
+    <section id="capitulo-6" class="chapter chapter--closing" data-chapter="6" aria-labelledby="title-ch6">
+      <div class="chapter__inner chapter__inner--closing">
+        <h2 id="title-ch6" class="sr-only">Un cierre romántico</h2>
+
+        <div class="closing-heart-stage reveal-item">
+          <div class="closing-sparks" id="closingSparks" aria-hidden="true"></div>
+
+          <button
+            type="button"
+            id="closingHeartBtn"
+            class="closing-heart-btn"
+            aria-label="Tocar el corazón para descubrir una frase de cariño"
+          >
+            <span class="closing-heart-glow" aria-hidden="true"></span>
+            <svg class="closing-heart-svg" viewBox="0 0 120 110" width="102" height="94" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="heartWarmFill" x1="18" y1="14" x2="102" y2="96" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f5cad3"/>
+                  <stop offset="52%" stop-color="#e395a8"/>
+                  <stop offset="100%" stop-color="#d8a27c"/>
+                </linearGradient>
+              </defs>
+              <path d="M60 95C57.6 93 17 65.4 17 38.6 17 24.4 27.9 14 41 14c8.1 0 15 4.2 19 10.7C64 18.2 70.9 14 79 14c13.1 0 24 10.4 24 24.6C103 65.4 62.4 93 60 95z" fill="url(#heartWarmFill)" fill-opacity="0.22" stroke="#e8aeb9" stroke-width="1.8"/>
+              <path d="M60 85.5C58.2 84 26 61.8 26 40.2c0-9.6 7.4-16.7 16.4-16.7 5.8 0 10.8 3 13.6 7.7 1.1 1.9 3.9 1.9 5 0 2.8-4.7 7.8-7.7 13.6-7.7 9 0 16.4 7.1 16.4 16.7 0 21.6-32.2 43.8-34 45.3z" fill="url(#heartWarmFill)" fill-opacity="0.82" stroke="#e2c284" stroke-width="1.2"/>
+            </svg>
+          </button>
+
+          <p class="heart-hint" id="heartHint">Toca el corazón</p>
+
+          <div class="heart-phrase-box" id="heartPhraseBox" aria-live="polite" hidden>
+            <p class="heart-phrase-text" id="heartPhraseText"></p>
+            <span class="heart-phrase-count" id="heartPhraseCount"></span>
+          </div>
+        </div>
+
+        <p class="closing-gratitude reveal-item">Gracias por formar parte de mi 2026.</p>
+        <p class="closing-wish reveal-item">Feliz 2027, mi loquita. <span class="emoji-heart" aria-hidden="true">❤️</span></p>
+        <p class="closing-mark reveal-item" aria-hidden="true">2026 · 2027</p>
+
+        <nav class="chapter-controls chapter-controls--closing reveal-item" aria-label="Navegación final">
+          <button type="button" class="btn btn--ghost" data-go="capitulo-5">Anterior</button>
+          <button type="button" class="btn btn--editorial" data-go="capitulo-1">Volver al comienzo</button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Un pedacito de nuestro 2026 · Para Stephany</p>
+  </footer>
+
+  <!-- Vista ampliada de fotografías (Lightbox) -->
+  <div
+    id="photoLightbox"
+    class="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightboxTitle"
+    hidden
+  >
+    <div class="lightbox__backdrop" data-close-lightbox="true"></div>
+
+    <div class="lightbox__dialog" id="lightboxDialog">
+      <div class="lightbox__topbar">
+        <span class="lightbox__counter" id="lightboxCounter">1 / 4</span>
+        <button
+          type="button"
+          id="lightboxClose"
+          class="lightbox__close"
+          aria-label="Cerrar vista ampliada"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <figure class="lightbox__polaroid">
+        <div class="lightbox__media">
+          <img id="lightboxImage" src="" alt="" decoding="async">
+        </div>
+        <figcaption class="lightbox__caption" id="lightboxCaptionWrap">
+          <h3 id="lightboxTitle" class="sr-only">Vista ampliada del recuerdo</h3>
+          <span class="lightbox__date" id="lightboxDate" hidden></span>
+          <p class="lightbox__dedication" id="lightboxDedication"></p>
+        </figcaption>
+      </figure>
+
+      <div class="lightbox__nav">
+        <button type="button" id="lightboxPrev" class="lightbox__nav-btn" aria-label="Fotografía anterior">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span>Anterior</span>
+        </button>
+        <button type="button" id="lightboxNext" class="lightbox__nav-btn" aria-label="Siguiente fotografía">
+          <span>Siguiente</span>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elementos de audio persistentes -->
+  <audio id="bgMusic" preload="auto" loop></audio>
+  <audio id="voiceAudio" preload="metadata"></audio>
+
+  <script src="js/script.js" defer></script>
+</body>
+</html>
